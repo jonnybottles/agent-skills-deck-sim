@@ -1,0 +1,20 @@
+# Generated artifacts — decks and simulators you build with these skills
+/*.html
+/out/
+/build/
+
+# Backups written by --link-deck
+*.bak
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

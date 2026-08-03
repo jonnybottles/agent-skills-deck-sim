@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Presentation Title</title>
+<style>
+/* ============================================================
+   Editorial dark deck — design system
+   Single self-contained file. No external dependencies.
+   Do NOT edit :root tokens or the JS engine — author slides only.
+   ============================================================ */
+
+:root{
+  /* surfaces */
+  --bg0:#06060a;
+  --stage0:#0b0b10;
+  --stage1:#100f17;
+  --surface:#15151c;
+  --surface2:#1a1a22;
+  --line:#2a2a35;
+  --line-soft:#1e1e27;
+  /* text */
+  --tx:#f4f4f7;
+  --tx2:#abadba;
+  --tx3:#73747f;
+  /* accent (cyan) */
+  --accent-bright:#7fe9ff;
+  --accent:#50e6ff;
+  --accent-deep:#0a84d6;
+  --accent-grad: linear-gradient(100deg,#7fe9ff 0%, #2fa9ee 55%, #0a84d6 100%);
+  /* semantic four-tone accents */
+  --tone-red:#ef4b2b;
+  --tone-green:#86c214;
+  --tone-blue:#0f9ff0;
+  --tone-amber:#f7b520;
+  /* type scale — relative to the 16:9 stage via container query height units */
+  --fs-kicker: 1.85cqh;
+  --fs-title: 6.6cqh;
+  --fs-title-sm: 5.4cqh;
+  --fs-hero: 9.6cqh;
+  --fs-divider: 17cqh;
+  --fs-lead: 3.5cqh;
+  --fs-body: 2.45cqh;
+  --fs-item: 2.85cqh;
+  --fs-sub: 2cqh;
+  --fs-small: 1.6cqh;
+  --fs-figure: 11cqh;
+  --serif: system-ui,-apple-system,"Segoe UI Variable Display","Segoe UI","Helvetica Neue",Arial,sans-serif;
+  --sans: system-ui,-apple-system,"Segoe UI Variable Text","Segoe UI","Helvetica Neue",Arial,sans-serif;
+  --mono: ui-monospace,"Cascadia Code","Cascadia Mono","SF Mono","Consolas",Menlo,monospace;
+}
+
+*{ box-sizing:border-box; margin:0; padding:0; }
+
+html,body{ height:100%; }
+body{
+  background:
+    radial-gradient(1200px 800px at 80% -10%, #0d1320 0%, transparent 60%),
+    var(--bg0);
+  color:var(--tx);
+  font-family:var(--sans);
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  display:grid;
+  place-items:center;
+  overflow:hidden;
+}
+
+/* ---- the 16:9 stage, scaled to fit & letterboxed ---- */
+#stage{
+  position:relative;
+  width:min(100vw, 177.78vh);
+  height:min(56.25vw, 100vh);
+  background:
+    radial-gradient(120% 130% at 12% 8%, var(--stage1) 0%, var(--stage0) 55%, #07070b 100%);
+  container-type:size;
+  container-name:stage;
+  overflow:hidden;
+  isolation:isolate;
+  box-shadow:0 40px 120px -30px rgba(0,0,0,.8), 0 0 0 1px rgba(255,255,255,.04) inset;
+}
+
+/* ambient drifting glows */
+.glow{ position:absolute; border-radius:50%; filter:blur(60px); z-index:0; pointer-events:none; }
+.glow.g1{ width:55cqw; height:55cqw; left:-10cqw; top:-18cqh;
+  background:radial-gradient(circle, rgba(10,132,214,.20), transparent 65%); animation:drift1 26s ease-in-out infinite; }
+.glow.g2{ width:48cqw; height:48cqw; right:-12cqw; bottom:-20cqh;
+  background:radial-gradient(circle, rgba(80,230,255,.14), transparent 65%); animation:drift2 32s ease-in-out infinite; }
+@keyframes drift1{ 0%,100%{ transform:translate(0,0) } 50%{ transform:translate(6cqw,4cqh) } }
+@keyframes drift2{ 0%,100%{ transform:translate(0,0) } 50%{ transform:translate(-5cqw,-3cqh) } }
+
+/* fine grain overlay for texture (kills the flat "AI" gradient look) */
+#stage::after{
+  content:""; position:absolute; inset:0; z-index:6; pointer-events:none;
+  opacity:.035; mix-blend-mode:soft-light;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ===================== chrome ===================== */
+.chrome-top{
+  position:absolute; top:4.6cqh; left:9cqw; right:9cqw; z-index:5;
+  display:flex; align-items:center; justify-content:flex-end;
+  pointer-events:none;
+}
+.brandmark{ height:2.7cqh; width:auto; opacity:.92; }
+
+.chrome-bot{
+  position:absolute; left:9cqw; right:9cqw; bottom:4.4cqh; z-index:5;
+  display:flex; align-items:center; gap:3cqw;
+}
+.brandfoot{ font-size:var(--fs-small); letter-spacing:.18em; text-transform:uppercase;
+  color:var(--tx3); white-space:nowrap; }
+.brandfoot b{ color:var(--tx2); font-weight:600; }
+.progress{ flex:1; display:flex; gap:.55cqw; align-items:center; }
+.seg{ height:.32cqh; flex:1; background:#2a2a34; border-radius:2px; cursor:pointer;
+  transition:background .4s ease, transform .25s ease; }
+.seg:hover{ transform:scaleY(2.4); }
+.seg.past{ background:#2c6f95; }
+.seg.cur{ background:var(--accent-grad); box-shadow:0 0 10px rgba(80,230,255,.5); }
+.counter{ font-family:var(--mono); font-size:var(--fs-small); color:var(--tx2);
+  letter-spacing:.1em; white-space:nowrap; }
+.counter b{ color:var(--accent-bright); font-weight:600; }
+.controls{ display:flex; gap:1cqw; }
+.nav-btn{ width:3.4cqh; height:3.4cqh; border-radius:50%; border:1px solid var(--line);
+  background:rgba(255,255,255,.02); color:var(--tx2); cursor:pointer; display:grid; place-items:center;
+  transition:all .2s ease; font-size:1.8cqh; }
+.nav-btn:hover{ border-color:var(--accent); color:var(--accent-bright); background:rgba(80,230,255,.08); }
+.nav-btn svg{ width:1.7cqh; height:1.7cqh; }
+
+/* ===================== slides ===================== */
+#deck{ position:absolute; inset:0; z-index:2; }
+.slide{
+  position:absolute; inset:0;
+  padding:13cqh 9cqw 12cqh;
+  display:flex; flex-direction:column; justify-content:center;
+  opacity:0; visibility:hidden;
+  transform:translateY(1.4cqh) scale(.994);
+  transition:opacity .5s ease, transform .55s cubic-bezier(.22,.61,.36,1), visibility .5s;
+}
+.slide.is-active{ opacity:1; visibility:visible; transform:none; }
+
+/* staggered entrance for marked children */
+.slide [data-stagger]{ opacity:0; transform:translateY(1.6cqh); }
+.slide.is-active [data-stagger]{ animation:rise .62s cubic-bezier(.22,.61,.36,1) both;
+  animation-delay:calc(var(--i,0) * 80ms + 120ms); }
+@keyframes rise{ to{ opacity:1; transform:none; } }
+
+/* shared head block */
+.kicker{ display:flex; align-items:center; gap:1.1cqw; font-size:var(--fs-kicker);
+  text-transform:uppercase; letter-spacing:.32em; color:var(--tx2); font-weight:600; margin-bottom:2.4cqh; }
+.kicker::before{ content:""; width:.45cqw; height:2.2cqh; border-radius:2px; background:var(--accent-grad);
+  box-shadow:0 0 10px rgba(80,230,255,.5); }
+.kicker .n{ font-family:var(--mono); color:var(--accent-bright); letter-spacing:.1em; }
+
+.title{ font-family:var(--serif); font-weight:600; font-size:var(--fs-title);
+  line-height:1.02; letter-spacing:-.02em; color:var(--tx); max-width:100%; }
+.title .soft{ color:var(--tx2); font-weight:300; }
+.title-sm{ font-size:var(--fs-title-sm); }
+
+.rule{ height:.4cqh; width:9cqw; border-radius:3px; background:var(--accent-grad); margin-top:2.6cqh;
+  transform-origin:left center; }
+.slide.is-active .rule{ animation:ruleGrow .8s .25s cubic-bezier(.22,.61,.36,1) both; }
+@keyframes ruleGrow{ from{ transform:scaleX(0); } to{ transform:scaleX(1); } }
+
+.grad{ background:var(--accent-grad); -webkit-background-clip:text; background-clip:text; color:transparent; }
+code,.mono{ font-family:var(--mono); }
+
+/* lead paragraph */
+.lead{ font-size:var(--fs-lead); line-height:1.42; color:var(--tx); font-weight:300;
+  max-width:92%; margin-top:3.4cqh; }
+.lead.tight{ margin-top:2.8cqh; }
+
+.eyebrow{ font-size:var(--fs-sub); text-transform:uppercase; letter-spacing:.28em;
+  color:var(--accent-bright); font-weight:600; margin-bottom:1.8cqh; }
+
+/* ---------- slide 1 : hero ---------- */
+.s-hero{ justify-content:center; }
+.s-hero .kicker{ margin-bottom:3cqh; }
+.hero-title{ font-family:var(--serif); font-weight:300; font-size:5.4cqh; color:var(--tx2);
+  line-height:1.05; letter-spacing:-.01em; }
+.hero-title b{ display:block; font-weight:600; font-size:var(--fs-hero); color:var(--tx);
+  letter-spacing:-.025em; margin-top:.4cqh; }
+.hero-title b .grad{ background:var(--accent-grad); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.hero-rule{ height:.45cqh; width:14cqw; background:var(--accent-grad); border-radius:3px; margin:4.2cqh 0 3.6cqh;
+  transform-origin:left; }
+.slide.is-active .hero-rule{ animation:ruleGrow .9s .4s cubic-bezier(.22,.61,.36,1) both; }
+.byline{ font-size:var(--fs-body); color:var(--tx2); letter-spacing:.04em; display:flex; gap:1.4cqw; align-items:center; }
+.byline .dot{ width:.5cqh; height:.5cqh; border-radius:50%; background:var(--accent); opacity:.7; }
+.byline b{ color:var(--tx); font-weight:600; }
+/* oversized decorative motif — four accent tiles in a diagonal cascade */
+.hero-motif{ position:absolute; right:7cqw; top:50%; transform:translateY(-50%) rotate(-10deg);
+  width:26cqh; height:26cqh; z-index:1; opacity:.5; animation:floaty 14s ease-in-out infinite; }
+.hero-motif .sq{ position:absolute; width:34%; height:34%; border-radius:2cqh; }
+.hero-motif .sq:nth-child(1){ left:0;   top:0;   background:var(--tone-blue); }
+.hero-motif .sq:nth-child(2){ left:22%; top:22%; background:var(--accent); }
+.hero-motif .sq:nth-child(3){ left:44%; top:44%; background:var(--tone-green); }
+.hero-motif .sq:nth-child(4){ left:66%; top:66%; background:var(--tone-amber); }
+.hero-motif::after{ content:""; position:absolute; inset:-30%; border-radius:50%;
+  background:radial-gradient(circle, rgba(80,230,255,.16), transparent 60%); filter:blur(20px); z-index:-1; }
+@keyframes floaty{ 0%,100%{ transform:translateY(-50%) rotate(-10deg) } 50%{ transform:translateY(-54%) rotate(-7deg) } }
+
+/* ---------- generic list (slide 2) ---------- */
+.list{ margin-top:3.6cqh; max-width:100%; columns:2; column-gap:6cqw; }
+.list .row{ display:flex; align-items:baseline; gap:2cqw; padding:1.7cqh 0;
+  border-top:1px solid var(--line-soft); break-inside:avoid; }
+.list .row .idx{ font-family:var(--mono); font-size:var(--fs-sub); color:var(--accent); width:3.4cqw; flex:none; }
+.list .row .txt{ font-size:2.45cqh; color:var(--tx); font-weight:300; line-height:1.3; }
+
+/* ---------- slide 2 : agenda ---------- */
+.agenda{ margin-top:3.4cqh; }
+.ag-row{ display:grid; grid-template-columns:6cqw 1fr 1.25fr; gap:0 3.4cqw; align-items:baseline;
+  padding:2.15cqh 0; border-top:1px solid var(--line-soft); }
+.ag-row:first-child{ border-top:none; }
+.ag-num{ font-family:var(--serif); font-weight:600; font-size:3.4cqh; line-height:1; letter-spacing:-.02em;
+  background:var(--accent-grad); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.ag-title{ font-size:2.7cqh; font-weight:600; color:var(--tx); letter-spacing:-.01em; line-height:1.15; }
+.ag-desc{ font-size:1.95cqh; color:var(--tx2); font-weight:300; line-height:1.35; }
+
+/* ---------- slide 3 : three columns ---------- */
+.cols{ display:grid; grid-template-columns:repeat(3,1fr); gap:0; margin-top:4cqh; }
+.col{ padding:0 3cqw; border-left:1px solid var(--line-soft); }
+.col:first-child{ padding-left:0; border-left:none; }
+.col .cidx{ font-family:var(--mono); font-size:2.4cqh; color:var(--accent); opacity:.85; }
+.col h3{ font-family:var(--serif); font-size:3cqh; font-weight:600; color:var(--tx); margin:.8cqh 0 2.2cqh;
+  letter-spacing:-.01em; }
+.col ul{ list-style:none; }
+.col li{ font-size:1.95cqh; color:var(--tx2); font-weight:300; padding:.92cqh 0 .92cqh 2.3cqw;
+  position:relative; line-height:1.25; }
+.col li::before{ content:""; position:absolute; left:0; top:1.55cqh; width:.85cqw; height:.85cqw;
+  border-radius:50%; background:var(--accent); opacity:.55; }
+
+/* ---------- slide 4 : AI gateway capability map ---------- */
+.aimap{ margin-top:2.4cqh; display:flex; flex-direction:column; }
+.band{ padding:1.7cqh 0; }
+.band + .band{ border-top:1px solid var(--line-soft); }
+.band-3{ display:grid; grid-template-columns:repeat(3,1fr); }
+.band-3 .cat{ padding:0 2.6cqw; border-left:1px solid var(--line-soft); }
+.band-3 .cat:first-child{ padding-left:0; border-left:none; }
+.aimap h3{ font-size:1.95cqh; font-weight:600; letter-spacing:.005em; margin-bottom:1cqh;
+  background:var(--accent-grad); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.aimap ul{ list-style:none; }
+.aimap li{ font-size:1.62cqh; color:var(--tx2); font-weight:300; line-height:1.22;
+  padding:.58cqh 0 .58cqh 1.7cqw; position:relative; }
+.aimap li::before{ content:""; position:absolute; left:0; top:1.12cqh; width:.6cqw; height:.6cqw;
+  border-radius:50%; background:var(--accent); opacity:.5; }
+.band-mid .midhead{ text-align:center; margin-bottom:1.2cqh; }
+.band-mid .midcols{ display:grid; grid-template-columns:repeat(3,1fr); }
+.band-mid .midcols > ul{ padding:0 2.6cqw; border-left:1px solid var(--line-soft); }
+.band-mid .midcols > ul:first-child{ padding-left:0; border-left:none; }
+
+/* ---------- slide 5 : split benefits / use cases ---------- */
+.split{ display:grid; grid-template-columns:1fr 1fr; gap:0 5cqw; margin-top:3.4cqh; }
+.split .pane{ padding-left:4cqw; border-left:1px solid var(--line-soft); }
+.split .pane:first-child{ padding-left:0; border-left:none; }
+.split .pane .it{ padding:1.5cqh 0; border-top:1px solid var(--line-soft); font-size:2.15cqh;
+  color:var(--tx2); font-weight:300; line-height:1.35; }
+.split .pane .it:first-of-type{ border-top:none; }
+.split .pane .it b{ color:var(--tx); font-weight:600; }
+
+/* ---------- slide 6 : horizontal pipeline ---------- */
+.pipe{ display:flex; align-items:flex-start; justify-content:space-between; margin-top:7cqh; gap:1cqw; }
+.pnode{ flex:1; display:flex; flex-direction:column; align-items:center; text-align:center; position:relative; }
+.pnode .circle{ width:7cqh; height:7cqh; border-radius:50%; border:1.5px solid var(--accent);
+  display:grid; place-items:center; font-family:var(--mono); font-size:2.6cqh; color:var(--accent-bright);
+  background:radial-gradient(circle at 30% 25%, rgba(80,230,255,.14), rgba(10,15,25,.6));
+  box-shadow:0 0 18px -4px rgba(80,230,255,.4); position:relative; z-index:2; }
+.pnode .plabel{ margin-top:2.2cqh; font-size:2.05cqh; color:var(--tx); font-weight:300; line-height:1.28; max-width:15cqw; }
+.pnode:not(:last-child)::after{ content:""; position:absolute; top:3.5cqh; left:calc(50% + 4cqh);
+  width:calc(100% - 7cqh); height:1.5px; background:linear-gradient(90deg, var(--accent), rgba(80,230,255,.15)); z-index:1; }
+
+/* ---------- slide 7 : sizing rows ---------- */
+.sizing{ margin-top:3.4cqh; }
+.srow{ display:grid; grid-template-columns:30% 1fr; gap:3cqw; align-items:center;
+  padding:2.5cqh 0; border-top:1px solid var(--line-soft); }
+.srow:first-child{ border-top:none; }
+.srow .fig{ font-family:var(--serif); font-weight:600; font-size:5.2cqh; line-height:1; letter-spacing:-.02em; }
+.srow .fig small{ font-size:2.2cqh; color:var(--tx2); font-weight:300; display:block; margin-top:.6cqh; letter-spacing:.04em; }
+.srow .desc{ font-size:2.15cqh; color:var(--tx2); font-weight:300; line-height:1.4; }
+.srow .desc b{ color:var(--tx); font-weight:600; }
+
+/* ---------- slide 8 : auth table ---------- */
+.tbl{ margin-top:3cqh; width:100%; border-collapse:collapse; }
+.tbl thead th{ text-align:left; font-size:var(--fs-sub); text-transform:uppercase; letter-spacing:.2em;
+  color:var(--accent-bright); font-weight:600; padding:0 2.5cqw 1.5cqh 0; border-bottom:1.5px solid rgba(80,230,255,.4); }
+.tbl tbody td{ padding:2cqh 2.5cqw 2cqh 0; border-bottom:1px solid var(--line-soft); vertical-align:top; }
+.tbl tbody tr:last-child td{ border-bottom:none; }
+.tbl .opt{ width:34%; }
+.tbl .opt b{ font-size:2.35cqh; color:var(--tx); font-weight:600; line-height:1.25; }
+.tbl .opt .tag{ display:inline-block; margin-top:.8cqh; font-family:var(--mono); font-size:1.45cqh;
+  color:var(--tx3); }
+.tbl .cons{ font-size:1.78cqh; color:var(--tx2); font-weight:300; }
+.tbl .cons ul{ list-style:none; }
+.tbl .cons li{ padding:.55cqh 0 .55cqh 1.8cqw; position:relative; line-height:1.3; }
+.tbl .cons li::before{ content:""; position:absolute; left:0; top:1.15cqh; width:.7cqw; height:.7cqw;
+  border-radius:50%; background:var(--accent); opacity:.5; }
+
+/* ---------- slide 9 : vertical timeline ---------- */
+.timeline{ position:relative; margin-top:3.4cqh; padding-left:1cqw; max-width:72cqw; margin-inline:auto; }
+.timeline::before{ content:""; position:absolute; left:1.55cqh; top:1cqh; bottom:1cqh; width:1.5px;
+  background:linear-gradient(180deg, var(--accent), rgba(80,230,255,.12)); }
+.tstep{ position:relative; padding:1.5cqh 0 1.5cqh 6cqw; }
+.tstep .tnode{ position:absolute; left:0; top:1.3cqh; width:3.3cqh; height:3.3cqh; border-radius:50%;
+  border:1.5px solid var(--accent); background:#0b0f17; display:grid; place-items:center;
+  font-family:var(--mono); font-size:1.7cqh; color:var(--accent-bright); z-index:2;
+  box-shadow:0 0 14px -3px rgba(80,230,255,.5); }
+.tstep .ttxt{ font-size:2.35cqh; color:var(--tx); font-weight:300; line-height:1.35; }
+.tstep .ttxt code{ color:var(--accent-bright); background:rgba(80,230,255,.08); padding:.1cqh .8cqw;
+  border-radius:.6cqh; font-size:2cqh; }
+
+/* ---------- slides 10 & 12 : section dividers ---------- */
+.s-divider{ align-items:center; justify-content:center; text-align:center; }
+.s-divider .dlabel{ font-size:var(--fs-kicker); text-transform:uppercase; letter-spacing:.5em;
+  color:var(--accent-bright); font-weight:600; margin-bottom:2cqh; }
+.s-divider .dword{ font-family:var(--serif); font-weight:600; font-size:var(--fs-divider); line-height:.95;
+  letter-spacing:-.03em; position:relative; }
+.s-divider .dword::after{ content:""; position:absolute; left:50%; transform:translateX(-50%); bottom:-3cqh;
+  width:9cqw; height:.5cqh; background:var(--accent-grad); border-radius:3px; }
+.s-divider .dglow{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+  width:50cqw; height:50cqw; border-radius:50%; z-index:-1;
+  background:radial-gradient(circle, rgba(80,230,255,.16), transparent 62%); filter:blur(30px);
+  animation:pulse 6s ease-in-out infinite; }
+@keyframes pulse{ 0%,100%{ opacity:.6; transform:translate(-50%,-50%) scale(1) } 50%{ opacity:1; transform:translate(-50%,-50%) scale(1.08) } }
+
+/* ---------- demo architecture diagram ---------- */
+.diagram{ width:fit-content; max-width:88cqw; margin:2.6cqh auto 0; background:#fbfcfe;
+  border-radius:1.6cqh; padding:1.8cqh 1.8cqw;
+  box-shadow:0 28px 66px -28px rgba(0,0,0,.82), 0 0 0 1px rgba(255,255,255,.06); }
+.diagram img{ display:block; max-height:43cqh; max-width:84cqw; width:auto; height:auto; }
+.diagram-cap{ text-align:center; font-size:1.72cqh; color:var(--tx2); font-weight:300;
+  margin-top:2.2cqh; max-width:66cqw; margin-inline:auto; line-height:1.5; }
+
+/* ---------- pricing : tiers / plan comparison ---------- */
+.tiers{ display:grid; grid-template-columns:repeat(3,1fr); margin-top:3.2cqh; }
+.tier{ padding:0 3cqw; border-left:1px solid var(--line-soft); }
+.tier:first-child{ padding-left:0; border-left:none; }
+.tname{ font-size:var(--fs-sub); text-transform:uppercase; letter-spacing:.2em; color:var(--accent-bright);
+  font-weight:600; margin-bottom:1.5cqh; }
+.tprice{ font-family:var(--serif); font-weight:600; font-size:7cqh; line-height:.9; letter-spacing:-.03em; color:var(--tx); }
+.tprice span{ font-size:2.5cqh; color:var(--tx2); font-weight:300; letter-spacing:0; }
+.tmeta{ font-size:1.92cqh; color:var(--tx2); font-weight:300; line-height:1.45; margin-top:1.7cqh; }
+.tmeta b{ color:var(--tx); font-weight:600; }
+.price-foot{ margin-top:4cqh; }
+.price-foot .keynote{ font-size:1.92cqh; color:var(--tx2); font-weight:300; line-height:1.45;
+  border-left:.4cqw solid var(--accent); padding:1.2cqh 0 1.2cqh 2cqw; background:rgba(80,230,255,.04); }
+.price-foot .keynote b{ color:var(--accent-bright); font-weight:600; }
+.price-foot .src{ font-size:1.5cqh; color:var(--tx3); margin-top:1.4cqh; }
+
+/* ---------- slide 13 : terminal ---------- */
+.term{ margin-top:3.6cqh; width:100%; border-radius:1.4cqh; overflow:hidden; border:1px solid var(--line);
+  background:#0c0c12; box-shadow:0 30px 70px -30px rgba(0,0,0,.8); }
+.term .bar{ display:flex; align-items:center; gap:1cqw; padding:1.5cqh 2cqw; background:#16161d;
+  border-bottom:1px solid var(--line); }
+.term .bar .d{ width:1.4cqh; height:1.4cqh; border-radius:50%; }
+.term .bar .d.r{ background:#ff5f57; } .term .bar .d.y{ background:#febc2e; } .term .bar .d.g{ background:#28c840; }
+.term .bar .t{ margin-left:1.2cqw; font-family:var(--mono); font-size:1.5cqh; color:var(--tx3); }
+.term .body{ padding:2.6cqh 2.4cqw; font-family:var(--mono); font-size:2.05cqh; line-height:1.7; min-height:20cqh; }
+.term .ln{ white-space:pre-wrap; word-break:break-all; }
+.term .prompt{ color:var(--tone-green); }
+.term .prompt .path{ color:var(--accent-bright); }
+.term .cmd{ color:var(--tx); }
+.term .cursor{ display:inline-block; width:1.05ch; height:2.05cqh; background:var(--accent-bright);
+  transform:translateY(.4cqh); animation:blink 1.05s steps(1) infinite; }
+.term .out{ color:var(--tx3); }
+.term .out b{ color:var(--tx2); font-weight:400; }
+@keyframes blink{ 0%,50%{ opacity:1 } 50.01%,100%{ opacity:0 } }
+.term-cap{ margin-top:2.6cqh; font-size:var(--fs-sub); color:var(--tx3); }
+.term-cap b{ color:var(--tx2); font-weight:600; } .term-cap code{ color:var(--accent-bright); }
+
+/* ===================== notes panel ===================== */
+.notes{ position:absolute; left:0; right:0; bottom:0; z-index:8;
+  background:linear-gradient(180deg, rgba(12,12,18,.86), rgba(8,8,12,.98));
+  border-top:1px solid var(--line); backdrop-filter:blur(14px);
+  padding:3cqh 9cqw 3.4cqh; max-height:42cqh; overflow:auto;
+  transform:translateY(101%); transition:transform .4s cubic-bezier(.22,.61,.36,1); }
+.notes.open{ transform:none; }
+.notes h4{ font-size:var(--fs-small); text-transform:uppercase; letter-spacing:.3em; color:var(--accent-bright);
+  margin-bottom:1.4cqh; display:flex; align-items:center; gap:1cqw; }
+.notes h4 .k{ font-family:var(--mono); color:var(--tx3); letter-spacing:.1em; text-transform:none; }
+.notes p{ font-size:1.95cqh; color:var(--tx2); font-weight:300; line-height:1.5; }
+.notes .empty{ color:var(--tx3); font-style:italic; }
+
+/* hint toast */
+.hint{ position:absolute; left:50%; bottom:11cqh; transform:translateX(-50%); z-index:9;
+  font-size:1.55cqh; color:var(--tx2); letter-spacing:.06em; background:rgba(20,20,28,.7);
+  border:1px solid var(--line); border-radius:10cqh; padding:1cqh 2.4cqw; backdrop-filter:blur(8px);
+  display:flex; gap:1.6cqw; align-items:center; transition:opacity .6s ease; }
+.hint kbd{ font-family:var(--mono); font-size:1.35cqh; color:var(--accent-bright); background:rgba(80,230,255,.1);
+  border:1px solid rgba(80,230,255,.25); border-radius:.6cqh; padding:.15cqh .7cqw; }
+.hint.hide{ opacity:0; pointer-events:none; }
+
+/* ===================== reduced motion ===================== */
+@media (prefers-reduced-motion: reduce){
+  .slide{ transition:opacity .2s linear; transform:none !important; }
+  .slide [data-stagger]{ animation:none !important; opacity:1 !important; transform:none !important; }
+  .slide.is-active .rule,.slide.is-active .hero-rule{ animation:none !important; transform:none !important; }
+  .glow,.hero-motif,.s-divider .dglow{ animation:none !important; }
+  .term .cursor{ animation:none; }
+}
+
+/* small viewport guard so it never collapses awkwardly */
+@media (max-aspect-ratio:1/1){ .brandfoot{ display:none; } }
+</style>
+</head>
+<body>
+<div id="stage" role="application" aria-label="Presentation slideshow">
+
+  <div class="glow g1"></div>
+  <div class="glow g2"></div>
+
+  <!-- top chrome: brand slot. Replace the wordmark with your own text or an
+       inline SVG, or delete this whole block for an unbranded deck. -->
+  <div class="chrome-top">
+    <svg class="brandmark" viewBox="0 0 124 24" role="img" aria-label="Brand">
+      <rect x="0.5" y="2.5" width="19" height="19" rx="5" fill="none" stroke="#7fe9ff" stroke-width="2"/>
+      <circle cx="10" cy="12" r="4.2" fill="#50e6ff"/>
+      <text x="27" y="18.3" font-family="system-ui, sans-serif" font-size="17.5" letter-spacing="-0.3" fill="#ececed">Your Brand</text>
+    </svg>
+  </div>
+
+  <!-- ============ DECK ============ -->
+  <!-- Author slides here. The JS auto-numbers kickers ("NN / total") and the
+       counter, builds the progress bar, and wires navigation. Copy additional
+       layouts from references/SLIDE-PATTERNS.md. -->
+  <div id="deck">
+
+    <!-- 1 - TITLE (hero) -->
+    <section class="slide s-hero" data-kicker="">
+      <div class="hero-motif"><span class="sq"></span><span class="sq"></span><span class="sq"></span><span class="sq"></span></div>
+      <div class="kicker" data-stagger style="--i:0">Your Org &nbsp;&middot;&nbsp; Technical Session</div>
+      <h1 class="hero-title" data-stagger style="--i:1">Presentation Title
+        <b><span class="grad">Subtitle Goes Here</span></b></h1>
+      <div class="hero-rule"></div>
+      <div class="byline" data-stagger style="--i:3"><b>Your Name</b><span class="dot"></span>Your Role<span class="dot"></span>Your Org</div>
+    </section>
+
+    <!-- 2 - CONTENT (numbered 2-column list) -->
+    <section class="slide" data-kicker="Overview">
+      <div class="kicker" data-stagger style="--i:0"><span class="n">02 / 13</span> &nbsp;&middot;&nbsp; Overview</div>
+      <h2 class="title" data-stagger style="--i:1">Section <span class="soft">Heading</span></h2>
+      <div class="rule"></div>
+      <p class="lead" data-stagger style="--i:2">One-sentence lead that frames the slide in plain language.</p>
+      <div class="list">
+        <div class="row" data-stagger style="--i:3"><span class="idx">01</span><span class="txt">First key point goes here</span></div>
+        <div class="row" data-stagger style="--i:4"><span class="idx">02</span><span class="txt">Second key point goes here</span></div>
+        <div class="row" data-stagger style="--i:5"><span class="idx">03</span><span class="txt">Third key point goes here</span></div>
+        <div class="row" data-stagger style="--i:6"><span class="idx">04</span><span class="txt">Fourth key point goes here</span></div>
+      </div>
+    </section>
+
+    <!-- 3 - SECTION DIVIDER -->
+    <section class="slide s-divider" data-kicker="">
+      <div class="dglow"></div>
+      <div class="dlabel" data-stagger style="--i:0">Section</div>
+      <div class="dword" data-stagger style="--i:1"><span class="grad">Divider</span></div>
+    </section>
+
+    <!-- 4 - CLOSING (animated terminal) -->
+    <section class="slide s-terminal" data-kicker="Questions">
+      <div class="kicker" data-stagger style="--i:0"><span class="n">04 / 13</span> &nbsp;&middot;&nbsp; Q &amp; A</div>
+      <h2 class="title title-sm" data-stagger style="--i:1"><span class="grad">Questions</span></h2>
+      <div class="rule"></div>
+      <div class="term" data-stagger style="--i:2">
+        <div class="bar"><span class="d r"></span><span class="d y"></span><span class="d g"></span><span class="t">bash &mdash; thank-you</span></div>
+        <div class="body">
+          <div class="ln"><span class="prompt">user@host<span class="path"> ~ </span>$</span> <span class="cmd" id="termcmd"></span><span class="cursor" id="termcur"></span></div>
+          <div class="ln out" id="termout"></div>
+        </div>
+      </div>
+      <div class="term-cap" data-stagger style="--i:3">Thanks for joining &mdash; let's open it up for discussion.</div>
+    </section>
+
+  </div><!-- /deck -->
+
+  <!-- bottom chrome -->
+  <div class="chrome-bot">
+    <div class="brandfoot"><b>Deck Title</b> &middot; Subtitle</div>
+    <div class="progress" id="progress" aria-hidden="true"></div>
+    <div class="counter"><b id="cur">01</b> / <span id="total">14</span></div>
+    <div class="controls">
+      <button class="nav-btn" id="prev" aria-label="Previous slide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 5l-7 7 7 7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="nav-btn" id="next" aria-label="Next slide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+  </div>
+
+  <!-- hint -->
+  <div class="hint" id="hint"><span><kbd>&larr;</kbd> <kbd>&rarr;</kbd> navigate</span><span><kbd>N</kbd> notes</span><span><kbd>F</kbd> fullscreen</span></div>
+
+  <!-- presenter notes -->
+  <aside class="notes" id="notes" aria-live="polite">
+    <h4>Presenter Notes <span class="k" id="notesidx">01 / 13</span></h4>
+    <p id="notesbody"></p>
+  </aside>
+
+</div>
+<script>
+(function(){
+  "use strict";
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const N = slides.length;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---- dynamic slide numbering (kicker "NN / total" + counter total) ----
+  const totalEl = document.getElementById('total');
+  if(totalEl) totalEl.textContent = N;
+  slides.forEach((s,i)=>{
+    const nEl = s.querySelector('.kicker .n');
+    if(nEl && /^\s*\d+\s*\/\s*\d+\s*$/.test(nEl.textContent)){
+      nEl.textContent = String(i+1).padStart(2,'0') + ' / ' + N;
+    }
+  });
+
+  // ---- speaker notes (extracted from the deck; trailing slide numbers stripped) ----
+  const NOTES = {
+    // Map slide NUMBER (1-based) -> speaker-note string. Toggle in-app with the N key.
+    // Example:  2: "Open by framing the problem in one sentence.",
+  };
+
+  // ---- build progress segments ----
+  const progress = document.getElementById('progress');
+  const segs = [];
+  for(let i=0;i<N;i++){
+    const s = document.createElement('span');
+    s.className='seg'; s.setAttribute('role','button'); s.setAttribute('aria-label','Go to slide '+(i+1));
+    s.addEventListener('click',()=>go(i));
+    progress.appendChild(s); segs.push(s);
+  }
+
+  const curEl = document.getElementById('cur');
+  const notes = document.getElementById('notes');
+  const notesBody = document.getElementById('notesbody');
+  const notesIdx = document.getElementById('notesidx');
+
+  let idx = 0;
+  let notesOpen = false;
+
+  function pad(n){ return String(n+1).padStart(2,'0'); }
+
+  function renderNotes(){
+    notesIdx.textContent = pad(idx)+' / '+N;
+    const txt = NOTES[idx+1];
+    if(txt){ notesBody.textContent = txt; notesBody.className=''; }
+    else { notesBody.textContent = 'No speaker notes for this slide.'; notesBody.className='empty'; }
+  }
+
+  let typeTimer = null;
+  function runTerminal(){
+    const cmdEl = document.getElementById('termcmd');
+    const curEl2 = document.getElementById('termcur');
+    const outEl = document.getElementById('termout');
+    if(!cmdEl) return;
+    const CMD = './thank-you.sh --demo "Your Presentation"';
+    const OUT = 'Thank you for attending.\nPlease feel free to ask any questions.';
+    if(typeTimer){ clearTimeout(typeTimer); typeTimer=null; }
+    cmdEl.textContent=''; outEl.textContent=''; curEl2.style.display='inline-block';
+    if(reduce){ cmdEl.textContent=CMD; outEl.textContent=OUT; return; }
+    let i=0;
+    (function type(){
+      if(i<=CMD.length){ cmdEl.textContent=CMD.slice(0,i); i++; typeTimer=setTimeout(type, 90); }
+      else { typeTimer=setTimeout(()=>{ outEl.textContent=OUT; }, 420); }
+    })();
+  }
+
+  function go(n){
+    n = (n+N)%N;
+    slides[idx].classList.remove('is-active');
+    slides[idx].setAttribute('aria-hidden','true');
+    idx = n;
+    const s = slides[idx];
+    s.classList.add('is-active');
+    s.removeAttribute('aria-hidden');
+    curEl.textContent = pad(idx);
+    segs.forEach((seg,i)=>{ seg.classList.toggle('cur', i===idx); seg.classList.toggle('past', i<idx); });
+    if(location.hash !== '#'+(idx+1)) history.replaceState(null,'','#'+(idx+1));
+    if(notesOpen) renderNotes();
+    if(s.classList.contains('s-terminal')) runTerminal();
+  }
+
+  function next(){ go(idx+1); }
+  function prev(){ go(idx-1); }
+
+  function toggleNotes(force){
+    notesOpen = (typeof force==='boolean') ? force : !notesOpen;
+    notes.classList.toggle('open', notesOpen);
+    if(notesOpen) renderNotes();
+  }
+
+  // ---- input ----
+  document.getElementById('next').addEventListener('click',next);
+  document.getElementById('prev').addEventListener('click',prev);
+
+  window.addEventListener('keydown',(e)=>{
+    switch(e.key){
+      case 'ArrowRight': case 'PageDown': case ' ': case 'Spacebar': e.preventDefault(); next(); break;
+      case 'ArrowLeft': case 'PageUp': e.preventDefault(); prev(); break;
+      case 'Home': e.preventDefault(); go(0); break;
+      case 'End': e.preventDefault(); go(N-1); break;
+      case 'n': case 'N': toggleNotes(); break;
+      case 'f': case 'F':
+        if(!document.fullscreenElement){ document.documentElement.requestFullscreen?.(); }
+        else { document.exitFullscreen?.(); }
+        break;
+      case 'Escape': if(notesOpen) toggleNotes(false); break;
+      default:
+        if(/^[1-9]$/.test(e.key)){ const t=parseInt(e.key,10)-1; if(t<N) go(t); }
+    }
+  });
+
+  // touch swipe
+  let tx=0, ty=0;
+  window.addEventListener('touchstart',(e)=>{ tx=e.changedTouches[0].clientX; ty=e.changedTouches[0].clientY; },{passive:true});
+  window.addEventListener('touchend',(e)=>{
+    const dx=e.changedTouches[0].clientX-tx, dy=e.changedTouches[0].clientY-ty;
+    if(Math.abs(dx)>50 && Math.abs(dx)>Math.abs(dy)){ dx<0?next():prev(); }
+  },{passive:true});
+
+  // hint auto-hide
+  const hint = document.getElementById('hint');
+  let hintT = setTimeout(()=>hint.classList.add('hide'), 4200);
+  window.addEventListener('keydown',()=>{ clearTimeout(hintT); hint.classList.add('hide'); },{once:true});
+
+  // ---- init from hash ----
+  const start = Math.min(Math.max(parseInt((location.hash||'').slice(1),10)||1,1),N)-1;
+  slides.forEach((s,i)=>{ if(i!==start){ s.setAttribute('aria-hidden','true'); } });
+  idx = start;
+  // force first-slide activation on next frame so entrance animates
+  requestAnimationFrame(()=>{ go(start); });
+
+  window.addEventListener('hashchange',()=>{
+    const h = Math.min(Math.max(parseInt(location.hash.slice(1),10)||1,1),N)-1;
+    if(h!==idx) go(h);
+  });
+})();
+</script>
+</body>
+</html>

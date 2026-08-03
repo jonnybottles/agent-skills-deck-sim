@@ -1,0 +1,59 @@
+{
+  "label": "Order request flow",
+
+  "canvas": { "width": 1272, "height": 352, "headroom": 36 },
+  "extra":  { "height": 88 },
+
+  "zones": [
+    { "id": "z-client", "label": "Caller", "sub": "outside the service", "span": 1 },
+    { "id": "z-edge", "label": "Edge", "sub": "a service, not an agent", "tone": "green", "span": 2 },
+    { "id": "z-core", "label": "Core", "sub": "where the work happens", "tone": "blue", "span": 1.4 },
+    { "id": "z-sink", "label": "Telemetry", "tone": "violet", "band": "extra",
+      "x": 300, "y": 374, "w": 672, "h": 66 }
+  ],
+
+  "boundaries": [
+    { "id": "bnd1", "x": 866, "tone": "green", "chip": ["The", "boundary"], "chipW": 76 }
+  ],
+
+  "nodes": [
+    { "id": "n-client", "zone": "z-client", "round": true, "h": 110,
+      "name": "Client", "sub": "the caller" },
+
+    { "id": "n-gateway", "zone": "z-edge", "tone": "green", "h": 92,
+      "tag": "SERVICE", "name": "api-gateway", "mono": true,
+      "sub": ["re-validates <b>every</b> field, server-side"] },
+    { "id": "n-reject", "zone": "z-edge", "tone": "red", "round": true, "w": 260, "h": 56,
+      "name": "REJECTED &middot; HTTP 422", "sub": "fail closed" },
+
+    { "id": "n-worker", "zone": "z-core", "tone": "blue", "h": 130,
+      "tag": "WORKER", "name": "order-worker", "mono": true,
+      "sub": ["does the work", "<b>never sees the raw request</b>"] },
+
+    { "id": "n-store", "zone": "z-sink", "tone": "violet", "band": "extra",
+      "x": 500, "y": 384, "w": 452, "h": 46,
+      "name": "AUDIT RECORD &rarr; the log",
+      "sub": "what crossed &middot; verdicts &middot; decision" }
+  ],
+
+  "edges": [
+    { "id": "e1", "from": "n-client", "to": "n-gateway",
+      "badge": { "step": 1, "t": 0.5, "dy": -16 } },
+
+    { "id": "e-drop", "from": "n-gateway", "to": "n-reject", "kind": "bad" },
+
+    { "id": "e2", "from": "n-gateway", "to": "n-worker",
+      "badge": { "step": 3, "t": 0.5, "dy": -16 } },
+
+    { "id": "e3", "from": "n-worker", "to": "n-client",
+      "d": "M 1068 268 C 1068 318, 1040 334, 980 334 L 236 334 C 176 334, 148 320, 148 258" },
+
+    { "id": "ea1", "from": "n-gateway", "to": "n-store", "kind": "soft", "band": "extra",
+      "fromSide": "bottom", "fromT": 0.95, "toSide": "top", "toT": 0.7 }
+  ],
+
+  "badges": [
+    { "step": 2, "node": "n-gateway", "dy": -2 },
+    { "step": 4, "x": 608, "y": 334 }
+  ]
+}
