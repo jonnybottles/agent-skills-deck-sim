@@ -44,17 +44,37 @@ Copy either folder into your agent's skills directory:
 
 ```bash
 git clone https://github.com/jonnybottles/agent-skills-deck-sim.git
+
+# GitHub Copilot CLI
+mkdir -p ~/.copilot/skills
 cp -r agent-skills-deck-sim/skills/create-html-deck   ~/.copilot/skills/
 cp -r agent-skills-deck-sim/skills/create-simulator   ~/.copilot/skills/
+
+# Claude Code
+mkdir -p ~/.claude/skills
+cp -r agent-skills-deck-sim/skills/create-html-deck   ~/.claude/skills/
+cp -r agent-skills-deck-sim/skills/create-simulator   ~/.claude/skills/
 ```
 
 PowerShell:
 
 ```powershell
 git clone https://github.com/jonnybottles/agent-skills-deck-sim.git
+
+# GitHub Copilot CLI
+New-Item -ItemType Directory -Force "$env:USERPROFILE\.copilot\skills" | Out-Null
 Copy-Item -Recurse .\agent-skills-deck-sim\skills\create-html-deck  "$env:USERPROFILE\.copilot\skills\"
 Copy-Item -Recurse .\agent-skills-deck-sim\skills\create-simulator  "$env:USERPROFILE\.copilot\skills\"
+
+# Claude Code
+New-Item -ItemType Directory -Force "$env:USERPROFILE\.claude\skills" | Out-Null
+Copy-Item -Recurse .\agent-skills-deck-sim\skills\create-html-deck  "$env:USERPROFILE\.claude\skills\"
+Copy-Item -Recurse .\agent-skills-deck-sim\skills\create-simulator  "$env:USERPROFILE\.claude\skills\"
 ```
+
+Install **both skills side by side** in the same skills directory — the deck skill's `--link-deck`
+pairing step reaches into `../create-simulator/`. Claude Code also loads project-scoped skills:
+copy the two folders into `.claude/skills/` inside a repo to share them with that project.
 
 Then just ask: *"build me a deck about X"* or *"build me a simulator showing how a request flows
 through this architecture."* The skill asks for what it's missing, drafts the content, and assembles

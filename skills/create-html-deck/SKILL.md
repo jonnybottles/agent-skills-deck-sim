@@ -11,7 +11,7 @@ description: >-
   a proven CSS+JS engine plus a library of ~14 slide layouts (hero, agenda, columns, capability
   map, split, pipeline, sizing, table, timeline, section divider, diagram, terminal, pricing).
   Output is one self-contained HTML file with no external dependencies — NOT a .pptx. Pairs with
-  the create-simulator skill, which can be embedded in a deck as a fullscreen overlay.
+  the create-simulator skill, embeddable in a deck as a fullscreen overlay.
 ---
 
 # Create an Editorial HTML Deck (`create-html-deck`)
@@ -40,6 +40,10 @@ Use this skill when the user asks for any of the following or equivalent phrasin
 | `scripts/new_deck.py` | Scaffold a new deck from the template and/or **validate** a finished deck's structure. |
 
 ## Required workflow
+
+All `scripts/`, `assets/` and `references/` paths below are relative to **this skill's folder**
+(the directory containing this SKILL.md), not the project you are working in. Use `python3` where
+`python` is not on the path.
 
 ### 1. Gather the brief
 Confirm with the user (ask only for what's missing):
@@ -97,6 +101,8 @@ python ../create-simulator/scripts/new_sim.py --link-deck "My-Topic.html" --sim 
 ```
 The markers that make a deck linkable are documented in
 `../create-simulator/references/DECK-INTEGRATION.md`; decks from this template satisfy them.
+The `../create-simulator/` paths assume both skills are installed side by side in the same skills
+directory (as the README instructs); if not, skip this step or point at the script directly.
 
 ## Fidelity rules (do not break these)
 - ✅ Author **only**: slide `<section>`s, the `NOTES` map, the hero title/byline, the brand slot

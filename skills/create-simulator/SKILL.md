@@ -1,19 +1,17 @@
 ---
 name: create-simulator
 description: >-
-  Create a polished, self-contained, interactive HTML **simulator** — a step-through walkthrough
-  that animates one request, transaction or workflow travelling through an architecture diagram,
-  in the same dark editorial style as the create-html-deck engine. Use whenever the user
+  Create a polished, self-contained, interactive HTML simulator — a step-through walkthrough
+  that animates one request, transaction or workflow moving through an architecture diagram,
+  in the create-html-deck skill's dark editorial style. Use whenever the user
   wants to "build a simulator", "make an interactive walkthrough", "an animated architecture
   diagram", "a step-by-step flow demo", "a live demo page", "show the request end to end", "a
   walkthrough like the flow one", or wants a companion piece their deck can launch. The user
   describes an architecture and a flow in chat; this skill compiles the SVG diagram from a JSON
-  scene spec (zones, nodes, auto-routed edges, step badges), authors the step script, and
-  assembles ONE browser-ready .html file — a 16:9 stage with an intro state, an animated packet
-  that flies node to node, a dock of 1-3 live panels (chat, payload inspector, log, code,
-  metrics), progress bar, autoplay, keyboard control and deep-linking. It can also wire the
-  simulator into an existing create-html-deck deck as a fullscreen overlay. Output is one
-  self-contained HTML file with no external dependencies — this is NOT a slide deck (use
+  scene spec, authors the step script, and assembles ONE browser-ready .html file with an
+  animated packet, live panels (chat, payload inspector, log, code, metrics), autoplay and
+  keyboard control. It can also wire the simulator into an existing create-html-deck deck as a
+  fullscreen overlay. Output is one self-contained HTML file — NOT a slide deck (use
   create-html-deck) and NOT a static diagram.
 ---
 
@@ -54,6 +52,10 @@ the deck launch it in a fullscreen overlay.
 ---
 
 ## Required workflow
+
+All `scripts/`, `assets/` and `references/` paths below are relative to **this skill's folder**
+(the directory containing this SKILL.md), not the project you are working in. Use `python3` where
+`python` is not on the path.
 
 ### 1. Gather the brief
 Confirm with the user (ask only for what's missing):

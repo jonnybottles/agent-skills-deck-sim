@@ -5,7 +5,7 @@ Usage:
     python new_sim.py --new       "path/to/My-Sim.html"
     python new_sim.py --scene     "scene.json" --into "path/to/My-Sim.html"
     python new_sim.py --validate  "path/to/My-Sim.html"
-    python new_sim.py --link-deck "My-Deck.html" --sim "My-Sim.html" [--label Simulator]
+    python new_sim.py --link-deck "My-Deck.html" --sim "My-Sim.html" [--word "Simulator"] [--label "Solution"]
 
 The template lives next to this script at ../assets/template.html.
 
